@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>DISC WILD · Disc Golf</title>
+<link rel="icon" href="./assets/mark.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Disc golf course"></canvas>
+<div id="loading"><img src="./assets/mark.svg" width="96" alt=""><h1>DISC <em>WILD</em></h1><span id="status">Preparing the woodland course…</span></div>
+<div id="hud" hidden>
+<header>
+<button class="brand" data-open="course" title="Choose course"><img src="./assets/mark.svg" alt=""><h1>DISC <em>WILD</em></h1></button>
+<button id="place" data-open="course">Woodland Preserve</button>
+</header>
+<button class="glass scoreboard" data-open="scores" title="View scorecard">
+<span class="hole"><small>HOLE</small><strong id="hole">01</strong></span>
+<span><small>PAR</small><strong id="par">3</strong></span>
+<span><small>THROWS</small><strong id="throws">0</strong></span>
+<span><small>SCORE</small><strong id="score">E</strong></span>
+</button>
+<div id="wind" class="glass">
+<div class="dial"><svg id="arrow" viewBox="0 0 32 32"><path fill="currentColor" d="M16 2 26 28 16 22 6 28Z"/></svg></div>
+<div><small>WIND</small><b id="windSpeed">0 mph</b></div>
+</div>
+<nav><button id="sound" data-icon="sound" title="Mute audio"></button><button id="camera" data-icon="camera" title="Camera · V"></button><button data-icon="settings" data-open="settings" title="Settings"></button><button id="pause" data-open="pause" data-icon="pause" title="Pause · Esc"></button></nav>
+<div id="pin"><div><i data-icon="flag"></i><strong id="distance"></strong><span id="rise"></span></div><svg viewBox="0 0 20 10"><path d="M2 1h16l-8 8Z" fill="currentColor"/></svg></div>
+<div id="reticle"></div>
+<div id="mode"></div>
+<div id="toast" role="status" hidden></div>
+<div id="loadout" class="glass">
+<button data-open="bag" id="bagbutton">
+<span id="discArt"></span><span class="title"><small id="discType"></small><strong id="discName"></strong><span id="ratings"></span></span>
+<i data-icon="up"></i></button>
+<button id="stylebutton" data-open="technique"><i data-icon="curve"></i><span id="style"></span><span id="tilt"></span><kbd>R</kbd></button>
+</div>
+<button id="mapbutton" title="Course map · M" data-open="map"><canvas width="408" height="408" id="radar"></canvas><span data-icon="expand"></span></button>
+<div id="actions">
+<div id="meter" class="glass"><div><small>POWER</small><b id="percent"></b><small id="predicted"></small></div><div id="track"><div id="fill"></div><i id="suggested"></i></div></div>
+<div id="controls"><span><i data-icon="move"></i> Drag to aim</span><span><i data-icon="mouse"></i> Hold to throw</span><span><kbd>Q</kbd><kbd>E</kbd> Tilt</span></div>
+</div>
+<div id="result" class="glass" hidden></div>
+<button id="restore" hidden>Show HUD</button>
+</div>
+<dialog id="panel">
+<div class="heading"><span><small id="eyebrow"></small><h2 id="title"></h2></span><button id="close" data-icon="close" aria-label="Close"></button></div>
+<article id="content"></article>
+<footer id="footer"></footer>
+</dialog>
+<audio id="music" loop></audio>
+<script type="module">
+import('./src/game.js').catch(e=>{document.getElementById('status').textContent='Could not start DISC WILD. '+e.message;console.error(e)})
+</script>
+</body></html>
