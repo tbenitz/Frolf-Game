@@ -1,10 +1,10 @@
-export const skyVS=`
+export const skyVS = `
 varying vec3 ray;
 void main(){
  ray=position;
  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
 }`
-export const skyFS=`
+export const skyFS = `
 varying vec3 ray;
 uniform sampler2D panorama;
 uniform vec3 sun, high, low, lightColor;
@@ -24,14 +24,14 @@ void main(){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`
-export const waterVS=`
+export const waterVS = `
 varying vec3 vWorld;
 void main(){
  vec4 p=modelMatrix*vec4(position,1.);
  vWorld=p.xyz;
  gl_Position=projectionMatrix*viewMatrix*p;
 }`
-export const waterFS=`
+export const waterFS = `
 varying vec3 vWorld;
 uniform float time, gust, ice, day;
 uniform vec3 sun;
@@ -51,21 +51,38 @@ void main(){
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`
-export function turfShader(s,maps){
- Object.assign(s.uniforms,{duff:{value:maps[3]},barkN:{value:maps[4]},barkR:{value:maps[5]}})
- s.vertexShader='attribute float dirt; varying float soil;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsoil=dirt;')
- s.fragmentShader='uniform sampler2D duff,barkN,barkR; varying float soil;\n'+s.fragmentShader
- .replace('#include <map_fragment>',`
+export function turfShader(s, maps) {
+  Object.assign(s.uniforms, {
+    duff: { value: maps[3] },
+    barkN: { value: maps[4] },
+    barkR: { value: maps[5] },
+  })
+  s.vertexShader =
+    'attribute float dirt; varying float soil;\n' +
+    s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nsoil=dirt;')
+  s.fragmentShader =
+    'uniform sampler2D duff,barkN,barkR; varying float soil;\n' +
+    s.fragmentShader
+      .replace(
+        '#include <map_fragment>',
+        `
  vec3 blade=texture2D(map,vMapUv).rgb;
  vec3 ground=mix(blade*vec3(.98,1.94,.7),texture2D(duff,vMapUv*.88).rgb,soil);
  diffuseColor.rgb*=mix(ground,vec3(dot(ground,vec3(.32,.58,.1))),.21)*2.06;
- `)
- .replace('#include <normal_fragment_maps>',`
+ `,
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `
  vec3 mapN=mix(texture2D(normalMap,vNormalMapUv).xyz,texture2D(barkN,vMapUv*.88).xyz,soil)*2.-1.;
  mapN.xy*=normalScale;
  normal=normalize(tbn*mapN);
- `)
- .replace('#include <roughnessmap_fragment>',`
+ `,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `
  float roughnessFactor=roughness*mix(texture2D(roughnessMap,vMapUv).g,texture2D(barkR,vMapUv*.88).g,soil);
- `)
+ `,
+      )
 }

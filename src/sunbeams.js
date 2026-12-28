@@ -1,14 +1,22 @@
-import * as T from 'three';
+import * as T from 'three'
 
 // Cheap forward scattering through canopy openings. The beam bases follow
 // the forest cells while the shafts tilt with the actual directional light.
-export function canopyLight(parent,sun){
-  const uniforms={ray:{value:new T.Vector3()},color:{value:new T.Color()},time:{value:0}};
-  const geo=new T.PlaneGeometry(2,1);
-  const mat=new T.ShaderMaterial({
-    uniforms,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-    blending:T.AdditiveBlending,
-    vertexShader:`
+export function canopyLight(parent, sun) {
+  const uniforms = {
+    ray: { value: new T.Vector3() },
+    color: { value: new T.Color() },
+    time: { value: 0 },
+  }
+  const geo = new T.PlaneGeometry(2, 1)
+  const mat = new T.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    side: T.DoubleSide,
+    forceSinglePass: true,
+    blending: T.AdditiveBlending,
+    vertexShader: `
       uniform vec3 ray;
       varying vec2 beam;
       varying float fade;
@@ -28,7 +36,7 @@ export function canopyLight(parent,sun){
         beam=vec2(position.x,t);
         gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
       }`,
-    fragmentShader:`
+    fragmentShader: `
       uniform vec3 color;
       uniform float time;
       varying vec2 beam;
@@ -41,25 +49,31 @@ export function canopyLight(parent,sun){
                 +.25*exp(-230.*pow(abs(across+.35),2.));
         float density=smoothstep(0.,.31,t)*(1.-smoothstep(.54,1.,t));
         gl_FragColor=vec4(color,v*fade*density);
-      }`
-  });
-  const mesh=new T.InstancedMesh(geo,mat,96);
-  mesh.count=0;
-  mesh.frustumCulled=false;
-  parent.add(mesh);
-  const matrix=new T.Matrix4();
+      }`,
+  })
+  const mesh = new T.InstancedMesh(geo, mat, 96)
+  mesh.count = 0
+  mesh.frustumCulled = false
+  parent.add(mesh)
+  const matrix = new T.Matrix4()
   return {
-    reset(){mesh.count=0;mesh.instanceMatrix.needsUpdate=true;},
-    add(x,y,z){
-      if(mesh.count<96) mesh.setMatrixAt(mesh.count++,matrix.makeTranslation(x,y,z));
+    reset() {
+      mesh.count = 0
+      mesh.instanceMatrix.needsUpdate = true
     },
-    update(time){
-      const direction=uniforms.ray.value.subVectors(sun.position,sun.target.position).normalize();
-      const warmth=1-Math.max(.15,direction.y);
-      mesh.visible=sun.intensity>.8&&mesh.count>0;
-      uniforms.time.value=time;
-      uniforms.color.value.copy(sun.color).multiplyScalar((.013+.035*warmth)*sun.intensity);
+    add(x, y, z) {
+      if (mesh.count < 96) mesh.setMatrixAt(mesh.count++, matrix.makeTranslation(x, y, z))
     },
-    dispose(){geo.dispose();mat.dispose();}
-  };
+    update(time) {
+      const direction = uniforms.ray.value.subVectors(sun.position, sun.target.position).normalize()
+      const warmth = 1 - Math.max(0.15, direction.y)
+      mesh.visible = sun.intensity > 0.8 && mesh.count > 0
+      uniforms.time.value = time
+      uniforms.color.value.copy(sun.color).multiplyScalar((0.013 + 0.035 * warmth) * sun.intensity)
+    },
+    dispose() {
+      geo.dispose()
+      mat.dispose()
+    },
+  }
 }
